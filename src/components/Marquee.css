@@ -1,0 +1,68 @@
+.marquee {
+  overflow: hidden;
+  padding-block: clamp(16px, 2vw, 26px);
+}
+
+.marquee--lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee linear infinite;
+}
+
+.marquee__row {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.marquee__row li {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  padding-right: clamp(20px, 3vw, 44px);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.marquee__glyph {
+  width: 0.42em;
+  height: auto;
+  flex: none;
+}
+
+/* giant outlined version used in the footer */
+.marquee--outline {
+  padding-block: 0;
+}
+
+.marquee--outline .marquee__row li {
+  font-size: clamp(4.5rem, 15vw, 13rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  /* Variable-font glyphs are built from overlapping shapes, and a plain text
+     stroke draws every one of them. Filling with the page colour on top of a
+     doubled stroke hides the inner lines and leaves a clean outline. */
+  color: var(--paper);
+  -webkit-text-stroke: 3px rgba(10, 26, 16, 0.3);
+  paint-order: stroke fill;
+}
+
+.marquee--outline .marquee__glyph {
+  color: var(--lime);
+  width: 0.3em;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-25%);
+  }
+}

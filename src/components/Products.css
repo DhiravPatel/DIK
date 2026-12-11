@@ -1,0 +1,383 @@
+/* ------------------------------------------------------------- yield bar */
+.yield {
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.yield__title {
+  margin-bottom: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.yield__plot {
+  position: relative;
+}
+
+/* one whole split into parts: 28px tall, 2px surface gaps, 4px corners */
+.yield__bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.yield__seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-basis: 0;
+  min-width: 0;
+  border-radius: 4px;
+  container-type: inline-size;
+  cursor: default;
+  transition:
+    opacity 0.25s var(--ease-out),
+    filter 0.25s var(--ease-out);
+}
+
+.yield__bar.has-active .yield__seg:not(.is-active) {
+  opacity: 0.4;
+}
+
+.yield__seg.is-active {
+  filter: brightness(1.12);
+}
+
+/* the reveal clip would cut off an outer focus ring, so draw it inside */
+.yield__seg:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -4px;
+}
+
+.yield__val {
+  padding-left: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+
+/* a block too narrow for its figure prints none */
+@container (max-width: 48px) {
+  .yield__val {
+    display: none;
+  }
+}
+
+.yield__tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 14px 30px -14px rgba(10, 26, 16, 0.6);
+}
+
+.yield__tip strong {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.yield__tip span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted-on-dark);
+}
+
+.yield__tip i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.yield__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+}
+
+.yield__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  transition: color 0.25s var(--ease-out);
+}
+
+.yield__legend li.is-active {
+  color: var(--ink);
+}
+
+.yield__legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* on wide screens every block prints its own figure, so the legend only names */
+.yield__legend b {
+  display: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.yield__note {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .yield__val {
+    display: none;
+  }
+
+  .yield__legend {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .yield__legend b {
+    display: inline;
+    margin-left: auto;
+  }
+}
+
+/* ----------------------------------------------------------- product cards */
+.products__grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.product {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 44px;
+  min-height: 290px;
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+/* spotlight that follows the pointer (--mx / --my are set from JS) */
+.product::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(168, 208, 58, 0.28), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.product:hover::before {
+  opacity: 1;
+}
+
+.product:hover,
+.product.is-active {
+  border-color: rgba(10, 26, 16, 0.4);
+  box-shadow: 0 26px 50px -34px rgba(10, 26, 16, 0.5);
+}
+
+.product__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.product__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.product__key i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.product__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--forest);
+}
+
+.product__name {
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+}
+
+.product__text {
+  max-width: 46ch;
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.product__uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.product__uses li {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* the oil card: dark, with the brand drop */
+.product--featured {
+  min-height: 440px;
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.product--featured:hover,
+.product--featured.is-active {
+  border-color: rgba(168, 208, 58, 0.5);
+}
+
+.product--featured .product__key,
+.product--featured .product__text {
+  color: var(--muted-on-dark);
+}
+
+.product--featured .product__icon {
+  border-color: var(--line-dark);
+  color: var(--lime);
+}
+
+.product--featured .product__name {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+
+.product--featured .product__text {
+  max-width: 34ch;
+}
+
+.product--featured .product__uses {
+  margin-bottom: 28px;
+}
+
+.product--featured .product__uses li {
+  border-color: var(--line-dark);
+  background: rgba(245, 244, 238, 0.07);
+}
+
+/* phones: the drop sits in the flow between the header and the copy */
+.product__art {
+  position: relative;
+  z-index: -1;
+  align-self: flex-end;
+  width: 34%;
+  max-width: 150px;
+  margin: -30px 6% -34px 0;
+}
+
+.product__art::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 208, 58, 0.34), transparent 64%);
+  filter: blur(20px);
+}
+
+.product__art .oil-drop {
+  position: relative;
+  width: 100%;
+  height: auto;
+  rotate: 8deg;
+  transition: rotate 0.8s var(--ease-out);
+}
+
+.product--featured:hover .product__art .oil-drop {
+  rotate: -4deg;
+}
+
+@media (min-width: 760px) {
+  .products__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .product--featured,
+  .product--carbon {
+    grid-column: span 2;
+  }
+
+  /* wider cards: the drop floats on the right and the copy keeps clear of it */
+  .product__art {
+    position: absolute;
+    top: 12%;
+    right: -4%;
+    width: min(46%, 300px);
+    max-width: none;
+    margin: 0;
+  }
+
+  .product--featured .product__text {
+    max-width: 30ch;
+  }
+}
+
+@media (min-width: 1100px) {
+  .products__grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .product--featured {
+    grid-column: span 6;
+    grid-row: span 2;
+    min-height: 600px;
+  }
+
+  .product--carbon {
+    grid-column: span 6;
+  }
+
+  .product--steel,
+  .product--gas {
+    grid-column: span 3;
+  }
+}

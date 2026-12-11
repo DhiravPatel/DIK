@@ -1,0 +1,219 @@
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--leaf), var(--lime));
+  transform-origin: 0 50%;
+}
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  padding: 14px var(--gutter) 0;
+  pointer-events: none;
+}
+
+.nav__bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: var(--container);
+  height: 66px;
+  margin-inline: auto;
+  padding: 0 10px 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}
+
+.nav.is-scrolled .nav__bar,
+.nav.is-open .nav__bar {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 14px 40px -22px rgba(10, 26, 16, 0.4);
+}
+
+.nav__logo {
+  flex: none;
+  border-radius: 8px;
+}
+
+.nav__logo img {
+  width: auto;
+  height: 38px;
+}
+
+.nav__links {
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav__links a {
+  position: relative;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.3s var(--ease-out);
+}
+
+.nav__links a > span:last-child {
+  position: relative;
+}
+
+.nav__links a:hover {
+  color: var(--leaf);
+}
+
+.nav__links a.is-active {
+  color: var(--paper);
+}
+
+.nav__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.nav__cta {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 18px 0 22px;
+  border-radius: 999px;
+  background: var(--lime);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition:
+    background-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out);
+}
+
+.nav__cta svg {
+  transition: transform 0.4s var(--ease-out);
+}
+
+.nav__cta:hover {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.nav__cta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.nav__toggle {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.nav__toggle span {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--paper);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.nav__toggle span:first-child {
+  transform: translateY(-4px);
+}
+
+.nav__toggle span:last-child {
+  transform: translateY(4px);
+}
+
+.nav.is-open .nav__toggle span:first-child {
+  transform: rotate(45deg);
+}
+
+.nav.is-open .nav__toggle span:last-child {
+  transform: rotate(-45deg);
+}
+
+@media (min-width: 980px) {
+  .nav__links {
+    display: flex;
+  }
+
+  .nav__cta {
+    display: inline-flex;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ mobile menu */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 116px var(--gutter) 34px;
+  overflow-y: auto;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menu__links {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu__links a {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line-dark);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 3.2rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.menu__links small {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--lime);
+}
+
+.menu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--muted-on-dark);
+}

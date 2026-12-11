@@ -1,0 +1,131 @@
+.about__grid {
+  display: grid;
+  gap: 40px;
+}
+
+.about__def {
+  max-width: 30ch;
+  margin-top: 28px;
+  padding-left: 16px;
+  border-left: 2px solid var(--lime);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.about__term {
+  margin-bottom: 6px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.about__term span {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about__statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 3.15rem);
+  font-weight: 520;
+  line-height: 1.13;
+  letter-spacing: -0.032em;
+}
+
+.about__statement .serif {
+  color: var(--forest);
+  line-height: 1;
+}
+
+.about__pillars {
+  display: grid;
+  gap: 44px;
+  margin-top: clamp(56px, 7vw, 104px);
+}
+
+.pillar {
+  position: relative;
+  padding-top: 24px;
+}
+
+.pillar__line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+
+.pillar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+.pillar__num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.pillar__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--forest);
+  transition:
+    background-color 0.4s var(--ease-out),
+    color 0.4s var(--ease-out),
+    rotate 0.6s var(--ease-out);
+}
+
+.pillar:hover .pillar__icon {
+  background: var(--ink);
+  color: var(--lime);
+  rotate: -12deg;
+}
+
+.pillar__title {
+  margin-bottom: 10px;
+  font-size: 1.75rem;
+}
+
+.pillar p {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+@media (min-width: 760px) {
+  .about__pillars {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (min-width: 980px) {
+  .about__grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 32px;
+  }
+
+  .about__aside {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+}

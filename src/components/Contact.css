@@ -1,0 +1,343 @@
+.contact {
+  padding-inline: var(--inset);
+}
+
+.contact__panel {
+  position: relative;
+  padding-block: clamp(64px, 8vw, 120px);
+  border-radius: var(--radius-xl);
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.contact__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 45% at 0% 0%, rgba(63, 125, 46, 0.4), transparent 70%),
+    radial-gradient(36% 40% at 100% 100%, rgba(168, 208, 58, 0.2), transparent 70%);
+}
+
+.contact__grid {
+  position: relative;
+  display: grid;
+  gap: 52px;
+}
+
+.contact .eyebrow {
+  margin-bottom: 22px;
+  color: var(--muted-on-dark);
+}
+
+.contact .eyebrow > span:first-child,
+.contact__title .serif {
+  color: var(--lime);
+}
+
+.contact__title {
+  font-size: clamp(2.6rem, 5.6vw, 5rem);
+}
+
+.contact__lede {
+  max-width: 40ch;
+  margin-top: 26px;
+  font-size: 1.125rem;
+  color: var(--muted-on-dark);
+}
+
+.contact__details {
+  display: grid;
+  gap: 4px;
+  margin-top: clamp(36px, 4vw, 56px);
+  border-top: 1px solid var(--line-dark);
+}
+
+.contact__details li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.contact__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-dark);
+  border-radius: 50%;
+  color: var(--lime);
+}
+
+.contact__details small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+}
+
+.contact__details a,
+.contact__details span span {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.contact__details a {
+  transition: color 0.3s var(--ease-out);
+}
+
+.contact__details a:hover {
+  color: var(--lime);
+}
+
+.contact__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 12px 20px;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out);
+}
+
+.contact__whatsapp:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------- form */
+.form-card {
+  display: grid;
+  padding: clamp(22px, 3vw, 38px);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+/* spam trap: off-screen so people never meet it */
+.form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form__error {
+  padding: 12px 16px;
+  border: 1px solid rgba(170, 52, 22, 0.32);
+  border-radius: 14px;
+  background: #fbeae4;
+  color: #6f2210;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.form__error a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+/* shown in place of the form once an enquiry has gone through */
+.form__done {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 14px;
+  min-height: 420px;
+}
+
+.form__check {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.form__done h3 {
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+}
+
+.form__done p {
+  max-width: 34ch;
+  color: var(--muted);
+}
+
+.form__done .link-arrow {
+  margin-top: 10px;
+}
+
+.chips {
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.chips legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chips > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+
+.chip:hover span {
+  border-color: var(--ink);
+}
+
+.chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+.form__row {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  position: relative;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 25px 16px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  outline: none;
+  transition:
+    border-color 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.field textarea {
+  min-height: 128px;
+  resize: vertical;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: rgba(10, 26, 16, 0.4);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 4px rgba(63, 125, 46, 0.16);
+}
+
+/* label sits in the field, then lifts when focused or filled */
+.field label {
+  position: absolute;
+  left: 17px;
+  top: 17px;
+  color: var(--muted);
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    transform 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field textarea:focus + label,
+.field textarea:not(:placeholder-shown) + label {
+  transform: translateY(-10px) scale(0.74);
+  color: var(--forest);
+}
+
+.form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 8px;
+}
+
+.form__foot p {
+  flex: 1 1 200px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+@media (min-width: 560px) {
+  .form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 980px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 7%;
+    align-items: start;
+  }
+}
