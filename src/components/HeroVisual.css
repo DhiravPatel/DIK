@@ -1,284 +1,270 @@
+/* Sizes inside the visual are in cqw (1% of its own width), so the drop, the band
+   of letters and the pool all scale together. */
 .hv {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   margin-inline: auto;
+  aspect-ratio: 1 / 1.12;
+  container-type: inline-size;
 }
 
-.hv__panel {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 36px;
-  background: radial-gradient(120% 90% at 30% 18%, #1d3d29 0%, #0d2216 46%, #06120b 100%);
-  color: var(--paper);
-}
-
-/* ground shadow: a sibling, because the panel's reveal clip would cut off a box-shadow */
-.hv__shadow {
-  position: absolute;
-  left: 9%;
-  right: 9%;
-  bottom: -3%;
-  z-index: -1;
-  height: 16%;
-  border-radius: 50%;
-  background: rgba(10, 26, 16, 0.5);
-  filter: blur(34px);
-}
-
-.hv__dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(245, 244, 238, 0.14) 1px, transparent 1.3px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(80% 62% at 50% 40%, #000 15%, transparent 100%);
-  mask-image: radial-gradient(80% 62% at 50% 40%, #000 15%, transparent 100%);
-}
-
+/* soft light behind the drop, so black oil reads against a dark stage */
 .hv__glow {
   position: absolute;
   left: 50%;
-  top: 42%;
-  width: 74%;
+  top: 46%;
+  width: 118cqw;
   aspect-ratio: 1;
-  translate: -50% -50%;
+  margin: -59cqw 0 0 -59cqw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 208, 58, 0.42), transparent 66%);
-  filter: blur(26px);
+  background: radial-gradient(
+    closest-side,
+    rgba(168, 208, 58, 0.34),
+    rgba(120, 170, 50, 0.16) 42%,
+    rgba(63, 125, 46, 0) 72%
+  );
+  animation: hv-breathe 7s ease-in-out infinite;
+}
+
+@keyframes hv-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ------------------------------------------------------------ the live drop */
+.hv__scene {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 1;
+  width: 128cqw;
+  aspect-ratio: 1;
+  margin: -64cqw 0 0 -64cqw;
+  pointer-events: none;
+  /* the falling drip fades out as it reaches the pool */
+  -webkit-mask-image: linear-gradient(#000 89%, transparent 92.5%);
+  mask-image: linear-gradient(#000 89%, transparent 92.5%);
+}
+
+.oil-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* flat stand-in where the live drop cannot run */
+.oil-scene--flat {
+  width: 38%;
+  height: auto;
+  margin: 19% auto 0;
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55));
+}
+
+/* ------------------------------------------------ the pool the drips fall into */
+.hv__pool {
+  position: absolute;
+  left: 50%;
+  top: 94%;
+  width: 62cqw;
+  height: 9cqw;
+  margin: -4.5cqw 0 0 -31cqw;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(190, 228, 80, 0.55),
+    rgba(168, 208, 58, 0.16) 55%,
+    rgba(168, 208, 58, 0)
+  );
+}
+
+.hv__pool::before {
+  content: "";
+  position: absolute;
+  inset: 30% 22%;
+  border: 1px solid rgba(220, 240, 150, 0.4);
+  border-radius: 50%;
+}
+
+.hv__ripple i {
+  position: absolute;
+  inset: 8% 14%;
+  border: 1.5px solid rgba(220, 244, 140, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+  animation: hv-ripple 1.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.hv__ripple i:last-child {
+  animation-delay: 0.24s;
+}
+
+@keyframes hv-ripple {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* --------------------------------------------- the tagline in orbit (3D band) */
+.hv__band {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 132cqw;
+  height: 64cqw;
+  margin: -32cqw 0 0 -66cqw;
+  perspective: 250cqw;
+  pointer-events: none;
+}
+
+/* far half: behind the drop. near half: in front of it. */
+.hv__band--back {
+  z-index: 0;
+  -webkit-clip-path: inset(-40% 0 50% 0);
+  clip-path: inset(-40% 0 50% 0);
+}
+
+.hv__band--front {
+  z-index: 2;
+  -webkit-clip-path: inset(50% 0 -40% 0);
+  clip-path: inset(50% 0 -40% 0);
+}
+
+.hv__band-tilt,
+.hv__band-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.hv__band-spin {
+  animation: hv-orbit 40s linear infinite;
+}
+
+.hv__band-spin span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transform: rotateY(var(--a)) translateZ(47cqw);
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 2.7cqw, 14px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--paper);
+}
+
+@keyframes hv-orbit {
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+/* --------------------------------------- viewfinder corners and their labels */
+.hv__frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hv__frame i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid rgba(245, 244, 238, 0.42);
+}
+
+.hv__frame i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+
+.hv__frame i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+
+.hv__frame i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+
+.hv__frame i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
 }
 
 .hv__tag {
   position: absolute;
-  z-index: 1;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(245, 244, 238, 0.6);
+  color: rgba(245, 244, 238, 0.55);
 }
 
 .hv__tag--tl {
-  top: 22px;
-  left: 24px;
+  top: 12px;
+  left: 14px;
 }
 
 .hv__tag--tr {
-  top: 22px;
-  right: 24px;
+  top: 12px;
+  right: 14px;
 }
 
 .hv__tag--bl {
-  left: 24px;
-  bottom: 20px;
-  color: rgba(10, 26, 16, 0.78);
+  left: 14px;
+  bottom: 12px;
 }
 
-/* rotating tagline */
-.hv__ring {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 94%;
-  translate: -50% -50%;
-  overflow: visible;
-  animation: spin 46s linear infinite;
-}
-
-.hv__ring text {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 5px;
-  text-transform: uppercase;
-  fill: rgba(245, 244, 238, 0.5);
-}
-
-/* the drop */
-.hv__drop {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 36%;
-  translate: -50% -50%;
-}
-
-.hv__drop .oil-drop {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 26px 26px rgba(0, 0, 0, 0.5));
-  animation: hv-bob 6s ease-in-out infinite;
-}
-
-@keyframes hv-bob {
-  0%,
-  100% {
-    transform: translateY(-5px);
-  }
-  50% {
-    transform: translateY(7px);
-  }
-}
-
-/* a droplet that lets go every few seconds: the wrapper falls, the <i> deforms */
-.hv__drip {
-  position: absolute;
-  left: 50%;
-  top: 59.5%;
-  width: 12px;
-  height: 20%;
-  translate: -50% 0;
-  animation: hv-fall 4.4s cubic-bezier(0.55, 0, 1, 0.45) 2.6s infinite both;
-}
-
-.hv__drip i {
-  display: block;
-  width: 12px;
-  height: 16px;
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: #050907;
-  box-shadow: inset -2px -3px 0 rgba(168, 208, 58, 0.55);
-  animation: hv-drip 4.4s linear 2.6s infinite both;
-}
-
-@keyframes hv-fall {
-  0%,
-  30% {
-    transform: translateY(0);
-  }
-  52%,
-  100% {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes hv-drip {
-  0% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  12% {
-    opacity: 1;
-    transform: scale(0.75);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1, 1.15);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(0.8, 1.45);
-  }
-  53%,
-  100% {
-    opacity: 0;
-    transform: scale(1.7, 0.3);
-  }
-}
-
-/* the pool */
-.hv__liquid {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 21%;
-}
-
-.hv__liquid-fill {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #a8d03a 0%, #5d9a2b 60%, #2a6a2c 100%);
-}
-
-.hv__wave {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% - 1px);
-  width: 200%;
-  max-width: none;
-  height: 22px;
-  fill: #a8d03a;
-  animation: hv-wave 8s linear infinite;
-}
-
-.hv__wave--back {
-  height: 32px;
-  fill: #3f7d2e;
-  animation-duration: 13s;
-  animation-direction: reverse;
-}
-
-@keyframes hv-wave {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.hv__ripple {
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  width: 36%;
-  aspect-ratio: 9 / 2;
-  translate: -50% -50%;
-  border: 1.5px solid rgba(10, 26, 16, 0.55);
-  border-radius: 50%;
-  opacity: 0;
-  animation: hv-ripple 4.4s ease-out 2.6s infinite both;
-}
-
-.hv__ripple::after {
-  content: "";
-  position: absolute;
-  inset: 22%;
-  border: inherit;
-  border-radius: 50%;
-}
-
-@keyframes hv-ripple {
-  0%,
-  51% {
-    opacity: 0;
-    transform: scale(0.12);
-  }
-  55% {
-    opacity: 0.9;
-  }
-  84%,
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-
-/* floating fact chips that break out of the panel */
+/* ------------------------------------------------------ floating glass chips */
 .hv__chip {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
 }
 
 .hv__chip--1 {
-  top: 13%;
-  left: -4%;
+  top: 17%;
+  left: -3%;
 }
 
 .hv__chip--2 {
-  right: -4%;
-  bottom: 31%;
+  right: -3%;
+  bottom: 26%;
 }
 
 .hv__chip-inner {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 18px 11px 11px;
-  border: 1px solid var(--line);
+  padding: 10px 18px 10px 10px;
+  border: 1px solid rgba(245, 244, 238, 0.18);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 20px 40px -20px rgba(10, 26, 16, 0.45);
+  background: rgba(16, 36, 24, 0.46);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    0 26px 50px -24px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   animation: hv-float 7s ease-in-out infinite;
 }
 
@@ -303,35 +289,37 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: var(--lime-soft);
-  color: var(--forest);
+  background: var(--lime);
+  color: var(--ink);
 }
 
 .hv__chip strong {
   display: block;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 640;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  color: var(--ink);
+  color: var(--paper);
 }
 
 .hv__chip small {
   display: block;
   font-size: 0.74rem;
   line-height: 1.3;
-  color: var(--muted);
+  color: var(--muted-on-dark);
 }
 
 @media (min-width: 980px) {
   .hv {
-    max-width: 480px;
+    /* never taller than the space the screen leaves for it */
+    max-width: min(520px, (100svh - 330px) / 1.12);
     margin-inline: auto 0;
   }
 
   .hv__chip--1 {
-    left: -11%;
+    left: -12%;
   }
 
   .hv__chip--2 {

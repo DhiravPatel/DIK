@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import logoMark from "../assets/logo-mark.webp";
@@ -12,12 +12,29 @@ const MENU_ORIGIN = "calc(100% - 52px) 47px";
 
 export default function Navbar({ ready }) {
   const [scrolled, setScrolled] = useState(false);
+  // True while the bar floats over the dark hero stage: it then wears light text
+  // and the white logo instead of the usual light pill.
+  const [onDark, setOnDark] = useState(true);
   const [open, setOpen] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
   const active = useActiveSection(SECTION_IDS);
 
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
+  const measure = useCallback(() => {
+    const stage = document.getElementById("top");
+    setOnDark(Boolean(stage) && stage.getBoundingClientRect().bottom > 92);
+  }, []);
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(y > 24);
+    measure();
+  });
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -36,7 +53,9 @@ export default function Navbar({ ready }) {
     };
   }, [open]);
 
-  const headerClass = ["nav", scrolled && "is-scrolled", open && "is-open"].filter(Boolean).join(" ");
+  const headerClass = ["nav", scrolled && "is-scrolled", onDark && "is-dark", open && "is-open"]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>

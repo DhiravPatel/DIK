@@ -1,60 +1,264 @@
 .hero {
   position: relative;
+  padding: var(--inset);
+}
+
+/* The dark stage: an inset rounded panel, like the contact panel at the other end
+   of the page. */
+.hero__stage {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(44px, 6vw, 72px);
-  min-height: 100svh;
-  padding-top: clamp(116px, 16vh, 168px);
-  padding-bottom: clamp(32px, 4vw, 48px);
+  gap: clamp(40px, 5vw, 64px);
+  min-height: calc(100svh - var(--inset) * 2);
+  padding-top: clamp(112px, 15vh, 160px);
+  padding-bottom: clamp(20px, 2.6vw, 32px);
   overflow: clip;
-  isolation: isolate;
+  border-radius: var(--radius-xl);
+  background: #06110a;
+  color: var(--paper);
+  transform-origin: 50% 100%;
 }
 
+/* ------------------------------------------------------------- background */
 .hero__bg {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(55% 55% at 84% 34%, rgba(168, 208, 58, 0.3), transparent 70%),
-    radial-gradient(40% 45% at 4% 96%, rgba(63, 125, 46, 0.12), transparent 70%);
+    radial-gradient(70% 60% at 78% 36%, #12301c 0%, rgba(18, 48, 28, 0) 70%),
+    radial-gradient(60% 50% at 0% 100%, #0d2616 0%, rgba(13, 38, 22, 0) 72%);
 }
 
+/* darker towards the edges, so the eye stays in the middle */
 .hero__bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(10, 26, 16, 0.16) 1px, transparent 1.3px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(60% 70% at 78% 40%, #000, transparent 75%);
-  mask-image: radial-gradient(60% 70% at 78% 40%, #000, transparent 75%);
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
 }
 
+/* slow drifting pools of coloured light */
+.hero__aurora {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.hero__aurora--a {
+  top: -34vmax;
+  right: -22vmax;
+  width: 78vmax;
+  height: 78vmax;
+  background: radial-gradient(closest-side, rgba(120, 176, 52, 0.36), rgba(120, 176, 52, 0));
+  animation: hero-drift-a 24s ease-in-out infinite alternate;
+}
+
+.hero__aurora--b {
+  bottom: -40vmax;
+  left: -26vmax;
+  width: 76vmax;
+  height: 76vmax;
+  background: radial-gradient(closest-side, rgba(24, 122, 78, 0.38), rgba(24, 122, 78, 0));
+  animation: hero-drift-b 30s ease-in-out infinite alternate;
+}
+
+.hero__aurora--c {
+  top: 30%;
+  left: 28%;
+  width: 46vmax;
+  height: 46vmax;
+  background: radial-gradient(closest-side, rgba(168, 208, 58, 0.13), rgba(168, 208, 58, 0));
+  animation: hero-drift-c 19s ease-in-out infinite alternate;
+}
+
+@keyframes hero-drift-a {
+  to {
+    transform: translate3d(-9vmax, 7vmax, 0) scale(1.14);
+  }
+}
+
+@keyframes hero-drift-b {
+  to {
+    transform: translate3d(10vmax, -6vmax, 0) scale(1.1);
+  }
+}
+
+@keyframes hero-drift-c {
+  to {
+    transform: translate3d(12vmax, -8vmax, 0) scale(0.84);
+  }
+}
+
+/* drafting-paper grid, strongest behind the drop */
+.hero__lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(245, 244, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 244, 238, 0.055) 1px, transparent 1px);
+  background-size: 76px 76px;
+  background-position: 50% 0;
+  -webkit-mask-image: radial-gradient(64% 74% at 72% 42%, #000 8%, transparent 78%);
+  mask-image: radial-gradient(64% 74% at 72% 42%, #000 8%, transparent 78%);
+}
+
+/* a patch of light that follows the pointer */
+.hero__spot {
+  position: absolute;
+  top: -300px;
+  left: -300px;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(168, 208, 58, 0.17), rgba(168, 208, 58, 0));
+  transition: opacity 0.7s var(--ease-out);
+}
+
+/* specks of vapour rising */
+.hero__mote {
+  position: absolute;
+  bottom: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #dff3a0;
+  box-shadow: 0 0 8px 1px rgba(200, 235, 110, 0.55);
+  opacity: 0;
+  animation: hero-mote var(--d) linear var(--delay) infinite;
+}
+
+@keyframes hero-mote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12%,
+  78% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), -94svh, 0);
+  }
+}
+
+/* dims the whole stage as it scrolls away */
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #030906;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ layout */
 .hero__grid {
   display: grid;
-  gap: 56px;
+  gap: 40px;
   align-items: center;
 }
 
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 8px 16px 8px 13px;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
+  background: rgba(245, 244, 238, 0.05);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 244, 238, 0.8);
+}
+
+.hero__badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: hero-pulse 2.2s ease-out infinite;
+}
+
+@keyframes hero-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(168, 208, 58, 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(168, 208, 58, 0);
+  }
+}
+
+/* --------------------------------------------------------------- headline */
 .hero__title {
-  margin: 22px 0 28px;
+  margin: 24px 0 28px;
   font-size: clamp(3.1rem, 13.5vw, 5.4rem);
   line-height: 0.94;
   letter-spacing: -0.034em;
+  text-wrap: nowrap;
 }
 
-.hero__title .serif {
-  color: var(--forest);
+.hero__line {
+  display: block;
 }
 
-.hero__dot {
-  color: var(--lime);
+.hero__word {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
 }
 
+/* each word rises from behind its own mask; the padding keeps descenders and the
+   italic's overhang from being cut off, the margin cancels it out again */
+.hero__mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.09em 0.2em 0.03em;
+  margin: -0.06em -0.09em -0.2em -0.03em;
+}
+
+.hero__word-inner {
+  display: block;
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+
+/* "purpose." in lime, with a glint that sweeps across it now and then */
+.hero__accent {
+  padding: 0 0.07em 0 0.03em;
+  margin: 0 -0.07em 0 -0.03em;
+  background: linear-gradient(100deg, var(--lime) 0%, var(--lime) 40%, #f4fcd2 50%, var(--lime) 60%, var(--lime) 100%)
+    100% 0 / 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-glint 6.5s ease-in-out 2.4s infinite;
+}
+
+@keyframes hero-glint {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* --------------------------------------------------------- lede and buttons */
 .hero__lede {
   max-width: 47ch;
   font-size: clamp(1.06rem, 1.35vw, 1.25rem);
-  color: var(--muted);
+  color: rgba(245, 244, 238, 0.7);
 }
 
 .hero__actions {
@@ -65,9 +269,34 @@
   margin-top: 36px;
 }
 
+.hero__actions .btn--lime {
+  box-shadow:
+    0 0 0 1px rgba(168, 208, 58, 0.35),
+    0 18px 46px -14px rgba(168, 208, 58, 0.6);
+  transition:
+    background-color 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out);
+}
+
+.hero__actions .btn--lime:hover {
+  background: #bce24c;
+  box-shadow:
+    0 0 0 6px rgba(168, 208, 58, 0.16),
+    0 22px 60px -12px rgba(168, 208, 58, 0.75);
+}
+
+/* ------------------------------------------------- facts strip, scroll cue */
+.hero__foot {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  align-items: end;
+}
+
 .hero__facts {
   display: grid;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-dark);
 }
 
 .hero__facts > div {
@@ -76,21 +305,73 @@
   justify-content: space-between;
   gap: 16px;
   padding-block: 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-dark);
 }
 
 .hero__facts dt {
+  display: flex;
+  gap: 0.8em;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--muted-on-dark);
+}
+
+.hero__facts dt span {
+  color: var(--lime);
 }
 
 .hero__facts dd {
   font-weight: 600;
   letter-spacing: -0.01em;
   text-align: right;
+}
+
+.hero__scroll {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+  transition: color 0.3s var(--ease-out);
+}
+
+.hero__scroll:hover {
+  color: var(--lime);
+}
+
+/* a short track with a light that keeps sliding down it */
+.hero__scroll i {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--line-dark);
+}
+
+.hero__scroll i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 45%;
+  background: var(--lime);
+  animation: hero-scroll 2.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes hero-scroll {
+  0% {
+    transform: translateY(-110%);
+  }
+  100% {
+    transform: translateY(230%);
+  }
 }
 
 @media (min-width: 720px) {
@@ -101,7 +382,7 @@
 
   .hero__facts > div {
     display: block;
-    padding: 18px 0 0;
+    padding: 16px 0 0;
     border-bottom: 0;
   }
 
@@ -118,6 +399,15 @@
   }
 
   .hero__title {
-    font-size: clamp(4rem, 7.3vw, 7.2rem);
+    font-size: clamp(4rem, 8.1vw, 8rem);
+  }
+
+  .hero__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(32px, 5vw, 84px);
+  }
+
+  .hero__scroll {
+    display: inline-flex;
   }
 }
