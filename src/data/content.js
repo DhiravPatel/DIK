@@ -23,7 +23,9 @@ export const company = {
   descriptor: "Pyrolysis oil manufacturer",
   email: "dikgreenenergy@gmail.com",
   phone: "+91 99339 98898",
-  whatsapp: "", // optional: digits only with country code, e.g. "919933998898", adds a WhatsApp button
+  // The enquiry form opens a WhatsApp chat with this number. Digits only, country
+  // code first, no "+" or spaces.
+  whatsapp: "919933998898",
   address: ["Survey No. 735, Plot No. 2, At Ghutu", "Morbi – 363642"],
 };
 
@@ -221,16 +223,6 @@ export const industries = {
 };
 
 export const contact = {
-  // The enquiry form has no backend. It posts straight from the browser to
-  // Web3Forms (https://web3forms.com), which emails each enquiry to the address
-  // the access key was created for. To switch it on:
-  //   1. On web3forms.com, create an access key for dikgreenenergy@gmail.com.
-  //   2. Copy the key from the email they send and paste it between the quotes
-  //      below (or set VITE_WEB3FORMS_KEY in the Vercel project settings).
-  // The key is meant to live in public frontend code; all it can do is deliver
-  // messages to that inbox. While it is empty, the form falls back to opening
-  // the visitor's own email app with the enquiry filled in.
-  web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || "",
   lede: "Tell us what you need, or what you have to supply. We will come back with availability and pricing.",
   interests: [
     "Buy pyrolysis oil",

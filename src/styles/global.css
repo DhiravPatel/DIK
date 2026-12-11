@@ -274,11 +274,6 @@ section[id] {
   transform: scale(0.97);
 }
 
-.btn:disabled {
-  opacity: 0.65;
-  cursor: progress;
-}
-
 .btn--primary {
   background: var(--ink);
   color: var(--paper);

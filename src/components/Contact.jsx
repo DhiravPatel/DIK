@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { company, contact } from "../data/content";
 import Button from "./ui/Button";
 import MaskLines from "./ui/MaskLines";
@@ -8,101 +8,50 @@ import Reveal from "./ui/Reveal";
 import { EASE_OUT } from "./ui/motion";
 import "./Contact.css";
 
-const FORM_ENDPOINT = "https://api.web3forms.com/submit";
-const SEND_TIMEOUT_MS = 20000;
 const telHref = `tel:${company.phone.replace(/[^\d+]/g, "")}`;
-const looksLikeEmail = (value) => /^\S+@\S+\.\S+$/.test(value);
+const whatsappChat = `https://wa.me/${company.whatsapp}`;
+const EMPTY = { name: "", company: "", email: "", message: "" };
 
-function readForm(form, interest) {
-  const data = new FormData(form);
-  const text = (name) => String(data.get(name) ?? "").trim();
-  return {
-    name: text("name"),
-    company: text("company"),
-    reach: text("reach"),
-    message: text("message"),
-    trap: text("confirm_field"),
-    interest,
-  };
-}
-
-/** A pre-filled email link. Used when the form service is not set up, or a send fails. */
-function mailtoLink(values) {
-  const body = [
-    `Name: ${values.name}`,
-    `Company: ${values.company || "-"}`,
-    `Phone / email: ${values.reach}`,
-    `Interested in: ${values.interest}`,
+/**
+ * The enquiry as a WhatsApp link. WhatsApp opens the chat with this text already
+ * typed in, worded the way the visitor would say it; they only have to press send.
+ * (*text* shows as bold in WhatsApp.)
+ */
+function whatsappLink(values, interest) {
+  const details = [
+    ["I want to", interest],
+    ["Name", values.name.trim()],
+    ["Company", values.company.trim()],
+    ["Email", values.email.trim()],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `*${label}:* ${value}`);
+  const message = values.message.trim();
+  const text = [
+    `Hello ${company.name}, I have an enquiry from your website.`,
     "",
-    values.message,
-  ].join("\r\n");
-  const subject = `Website enquiry: ${values.interest}`;
-  return `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-/** Posts the enquiry to Web3Forms, which emails it to the inbox behind the access key. */
-async function sendEnquiry(values) {
-  const body = new FormData();
-  body.append("access_key", contact.web3formsKey);
-  body.append("subject", `Website enquiry: ${values.interest} (${values.name})`);
-  body.append("name", values.name);
-  if (values.company) body.append("company", values.company);
-  // A field called `email` becomes the reply-to address, so "Reply" reaches the customer.
-  body.append(looksLikeEmail(values.reach) ? "email" : "phone", values.reach);
-  body.append("interest", values.interest);
-  if (values.message) body.append("message", values.message);
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
-  try {
-    const response = await fetch(FORM_ENDPOINT, { method: "POST", body, signal: controller.signal });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result?.success) {
-      throw new Error(result?.body?.message || result?.message || `Request failed (${response.status})`);
-    }
-  } finally {
-    clearTimeout(timer);
-  }
+    ...details,
+    ...(message ? ["", message] : []),
+  ].join("\n");
+  return `${whatsappChat}?text=${encodeURIComponent(text)}`;
 }
 
 export default function Contact() {
   const [interest, setInterest] = useState(contact.interests[0]);
-  // idle | sending | sent | error | handoff (handoff = passed to the visitor's email app)
-  const [status, setStatus] = useState("idle");
-  const [sentName, setSentName] = useState("");
-  const [fallbackHref, setFallbackHref] = useState(`mailto:${company.email}`);
-  const sending = status === "sending";
+  const [values, setValues] = useState(EMPTY);
+  // Holds the chat link once WhatsApp has been opened; null while the form is showing.
+  const [chatHref, setChatHref] = useState(null);
+  const update = (key) => (e) => setValues((current) => ({ ...current, [key]: e.target.value }));
 
-  const onSubmit = async (e) => {
+  // There is no backend: sending an enquiry hands it to WhatsApp on the visitor's device.
+  const onSubmit = (e) => {
     e.preventDefault();
-    if (sending) return;
-    const values = readForm(e.currentTarget, interest);
-
-    // People never see the trap field, so anything in it came from a bot: drop it quietly.
-    if (values.trap) {
-      setStatus("sent");
-      return;
-    }
-
-    const mailto = mailtoLink(values);
-    setFallbackHref(mailto);
-
-    if (!contact.web3formsKey) {
-      window.location.href = mailto;
-      setStatus("handoff");
-      return;
-    }
-
-    setStatus("sending");
-    try {
-      await sendEnquiry(values);
-      setSentName(values.name.split(/\s+/)[0]);
-      setInterest(contact.interests[0]);
-      setStatus("sent");
-    } catch (error) {
-      console.error("Enquiry could not be sent:", error);
-      setStatus("error");
-    }
+    const href = whatsappLink(values, interest);
+    // This has to run inside the click itself, or browsers treat the new tab as a pop-up.
+    const tab = window.open(href, "_blank");
+    if (tab) tab.opener = null;
+    else window.location.href = href; // new tab blocked: open the chat in this one
+    setChatHref(href);
   };
 
   const details = [
@@ -110,14 +59,6 @@ export default function Contact() {
     { icon: Mail, label: "Write", value: company.email, href: `mailto:${company.email}` },
     { icon: MapPin, label: "Visit", value: company.address.join(", ") },
   ];
-
-  const hint = {
-    idle: contact.web3formsKey
-      ? "Your enquiry goes straight to our inbox."
-      : "Opens your email app with the enquiry filled in.",
-    sending: "Sending your enquiry…",
-    handoff: `Your email app should now be open with the enquiry filled in. If nothing happened, write to ${company.email}.`,
-  }[status];
 
   return (
     <section className="contact" id="contact">
@@ -160,26 +101,19 @@ export default function Contact() {
               })}
             </ul>
 
-            {company.whatsapp && (
-              <Reveal delay={0.3}>
-                <a
-                  className="contact__whatsapp"
-                  href={`https://wa.me/${company.whatsapp}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={18} strokeWidth={1.8} aria-hidden="true" />
-                  Chat on WhatsApp
-                </a>
-              </Reveal>
-            )}
+            <Reveal delay={0.3}>
+              <a className="contact__whatsapp" href={whatsappChat} target="_blank" rel="noreferrer">
+                <MessageCircle size={18} strokeWidth={1.8} aria-hidden="true" />
+                Chat on WhatsApp
+              </a>
+            </Reveal>
           </div>
 
           <Reveal className="form-card" delay={0.1}>
             <AnimatePresence mode="wait" initial={false}>
-              {status === "sent" ? (
+              {chatHref ? (
                 <motion.div
-                  key="sent"
+                  key="handoff"
                   className="form__done"
                   role="status"
                   initial={{ opacity: 0, y: 16 }}
@@ -193,16 +127,20 @@ export default function Contact() {
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
                   >
-                    <Check size={30} strokeWidth={2.4} aria-hidden="true" />
+                    <MessageCircle size={30} strokeWidth={2.2} aria-hidden="true" />
                   </motion.span>
-                  <h3 className="display">Enquiry sent.</h3>
+                  <h3 className="display">One step left.</h3>
                   <p>
-                    Thank you{sentName ? `, ${sentName}` : ""}. We have your details and will get back to
-                    you shortly.
+                    WhatsApp has opened with your enquiry typed in. Press send there and it reaches us.
                   </p>
-                  <button type="button" className="link-arrow" onClick={() => setStatus("idle")}>
-                    Send another enquiry
-                  </button>
+                  <div className="form__done-actions">
+                    <Button href={chatHref} target="_blank" rel="noreferrer">
+                      Open WhatsApp again
+                    </Button>
+                    <button type="button" className="link-arrow" onClick={() => setChatHref(null)}>
+                      Edit enquiry
+                    </button>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.form
@@ -240,6 +178,8 @@ export default function Contact() {
                         type="text"
                         placeholder=" "
                         autoComplete="name"
+                        value={values.name}
+                        onChange={update("name")}
                         required
                       />
                       <label htmlFor="f-name">Your name</label>
@@ -251,39 +191,41 @@ export default function Contact() {
                         type="text"
                         placeholder=" "
                         autoComplete="organization"
+                        value={values.company}
+                        onChange={update("company")}
                       />
                       <label htmlFor="f-company">Company</label>
                     </div>
                   </div>
 
                   <div className="field">
-                    <input id="f-reach" name="reach" type="text" placeholder=" " required />
-                    <label htmlFor="f-reach">Phone or email</label>
+                    <input
+                      id="f-email"
+                      name="email"
+                      type="email"
+                      placeholder=" "
+                      autoComplete="email"
+                      value={values.email}
+                      onChange={update("email")}
+                    />
+                    <label htmlFor="f-email">Email (optional)</label>
                   </div>
 
                   <div className="field">
-                    <textarea id="f-message" name="message" placeholder=" " rows={4} />
-                    <label htmlFor="f-message">Quantity, location, anything else</label>
+                    <textarea
+                      id="f-message"
+                      name="message"
+                      placeholder=" "
+                      rows={4}
+                      value={values.message}
+                      onChange={update("message")}
+                    />
+                    <label htmlFor="f-message">Quantity, location, details</label>
                   </div>
-
-                  {/* spam trap: invisible to people, tempting to bots */}
-                  <div className="form__trap" aria-hidden="true">
-                    <label htmlFor="f-confirm">Leave this field empty</label>
-                    <input id="f-confirm" name="confirm_field" type="text" tabIndex={-1} autoComplete="off" />
-                  </div>
-
-                  {status === "error" && (
-                    <p className="form__error" role="alert">
-                      That did not go through. Please try again, <a href={fallbackHref}>send it by email</a>{" "}
-                      or call <a href={telHref}>{company.phone}</a>.
-                    </p>
-                  )}
 
                   <div className="form__foot">
-                    <Button type="submit" disabled={sending}>
-                      {sending ? "Sending…" : "Send enquiry"}
-                    </Button>
-                    {hint && <p role="status">{hint}</p>}
+                    <Button type="submit">Send on WhatsApp</Button>
+                    <p>Opens WhatsApp with your enquiry typed in. You press send there.</p>
                   </div>
                 </motion.form>
               )}
