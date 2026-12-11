@@ -96,25 +96,6 @@
   color: var(--lime);
 }
 
-.contact__whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 26px;
-  padding: 12px 20px;
-  border: 1px solid var(--line-dark);
-  border-radius: 999px;
-  font-weight: 600;
-  transition:
-    background-color 0.35s var(--ease-out),
-    color 0.35s var(--ease-out);
-}
-
-.contact__whatsapp:hover {
-  background: var(--lime);
-  color: var(--ink);
-}
-
 /* ------------------------------------------------------------------- form */
 .form-card {
   display: grid;

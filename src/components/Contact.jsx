@@ -100,13 +100,6 @@ export default function Contact() {
                 );
               })}
             </ul>
-
-            <Reveal delay={0.3}>
-              <a className="contact__whatsapp" href={whatsappChat} target="_blank" rel="noreferrer">
-                <MessageCircle size={18} strokeWidth={1.8} aria-hidden="true" />
-                Chat on WhatsApp
-              </a>
-            </Reveal>
           </div>
 
           <Reveal className="form-card" delay={0.1}>
